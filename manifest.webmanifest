@@ -1,0 +1,16 @@
+{
+  "name": "Först och sen med Kotten",
+  "short_name": "Först och sen",
+  "description": "Tre bilder ur en liten saga ska i ordning — först, sedan, till slut. Fyra sagor med Kotten.",
+  "lang": "sv",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#f4ead9",
+  "theme_color": "#f4ead9",
+  "icons": [
+    { "src": "icon-180.png", "sizes": "180x180", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+  ]
+}
