@@ -989,7 +989,7 @@
     ctx.font = '700 ' + ts + 'px "Trebuchet MS", ui-rounded, system-ui, sans-serif';
     ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
     ctx.fillStyle = COL.muted;
-    ctx.fillText(S.namn, L.m, L.topBar * 0.52, W * 0.40);
+    ctx.fillText(S.namn, Math.max(L.m, 78), L.topBar * 0.52, W * 0.40);
     ctx.restore();
 
     drawHyll(t);
