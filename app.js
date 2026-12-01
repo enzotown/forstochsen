@@ -175,6 +175,10 @@
     }
     L.kotten.y = H - Math.max(8, botten * 0.45);
     L.kotten.w = clamp(Math.min(W * 0.20, H * 0.15), 60, 130);
+    /* högtalaren: uppläsningen kan höras igen (till vänster om stjärnorna) */
+    var starR = clamp(topBar * 0.24, 9, 17);
+    var spkR = clamp(topBar * 0.30, 14, 22);
+    L.spk = { x: W - m - starR - 3 * (starR * 2.5) - spkR * 2.0, y: topBar * 0.52, r: spkR };
   }
 
   function slotX(i) { return L.x0 + i * (L.cw + L.gap) + L.cw / 2; }
@@ -209,6 +213,8 @@
     blandad.forEach(function (pi) { G.kort.push({ pi: pi, plats: 'tray' }); });
     G.drag = null; G.sel = -1; G.skak = 0; G.hintT = 0; G.fel = 0;
     G.klarNu = false; G.klarT = 0; G.vantat = false; G.pause = 0; G.glomd = null;
+    /* instruktionen läses upp i varje saga, inte bara i den första */
+    say('Sätt bilderna i ordning', true);
   }
 
   function startSpel() {
@@ -216,7 +222,6 @@
     G.klar = [false, false, false, false];
     G.flyg = null; G.gnistor = []; G.festNamn = -1;
     nySaga(0);
-    say('Sätt bilderna i ordning', true);
   }
 
   function kortISlot(i) {
@@ -276,7 +281,6 @@
   function nastaSaga() {
     if (G.saga + 1 >= SAGOR.length) { tillFest(); return; }
     nySaga(G.saga + 1);
-    if (G.saga === 2) say('Sista sagan nu', true);
   }
 
   function tillFest() {
@@ -346,6 +350,9 @@
     try { cv.setPointerCapture(e.pointerId); } catch (err) {}
 
     if (G.fas === 'intro') { startSpel(); return; }
+
+    /* högtalaren: hör instruktionen igen */
+    if (iSpk(p)) { say('Sätt bilderna i ordning', true); return; }
 
     if (G.fas === 'fest') {
       if (iKnapp(p)) { startSpel(); return; }
@@ -792,6 +799,38 @@
   }
 
   /* ---------------- bakgrund ---------------- */
+  function drawSpk(t) {
+    var s = L.spk;
+    if (!s) return;
+    circ(s.x, s.y, s.r, 'rgba(255,255,255,0.82)');
+    ctx.save();
+    ctx.strokeStyle = 'rgba(63,58,52,0.18)'; ctx.lineWidth = 1.6;
+    ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2); ctx.stroke();
+    ctx.restore();
+    ctx.save();
+    ctx.fillStyle = COL.ink;
+    var r = s.r;
+    ctx.beginPath();
+    ctx.moveTo(s.x - r * 0.46, s.y - r * 0.16);
+    ctx.lineTo(s.x - r * 0.14, s.y - r * 0.16);
+    ctx.lineTo(s.x + r * 0.18, s.y - r * 0.46);
+    ctx.lineTo(s.x + r * 0.18, s.y + r * 0.46);
+    ctx.lineTo(s.x - r * 0.14, s.y + r * 0.16);
+    ctx.lineTo(s.x - r * 0.46, s.y + r * 0.16);
+    ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = COL.ink; ctx.lineWidth = 1.6; ctx.lineCap = 'round';
+    var pul = 1 + 0.10 * Math.sin(t * 4);
+    ctx.beginPath(); ctx.arc(s.x + r * 0.30, s.y, r * 0.34 * pul, -0.9, 0.9); ctx.stroke();
+    ctx.beginPath(); ctx.arc(s.x + r * 0.30, s.y, r * 0.58 * pul, -0.9, 0.9); ctx.stroke();
+    ctx.restore();
+  }
+
+  function iSpk(p) {
+    if (!L.spk) return false;
+    var dx = p.x - L.spk.x, dy = p.y - L.spk.y, r = L.spk.r * 1.35;
+    return dx * dx + dy * dy < r * r;
+  }
+
   function drawBg(t) {
     var g = ctx.createLinearGradient(0, 0, 0, H);
     g.addColorStop(0, COL.sky1);
@@ -1108,6 +1147,7 @@
   function draw(t) {
     try {
       drawBg(t);
+      drawSpk(t);
       if (G.fas === 'intro') { drawIntro(t); }
       else if (G.fas === 'spel') { drawSpel(t); }
       else { drawFest(t); }
